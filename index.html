@@ -934,7 +934,7 @@ const TABS=[["jour","Aujourd'hui"],["semaine","Semaine"],["courses","Courses"],[
 
 /* ---------- Écran Aujourd'hui ---------- */
 function seg(opts,val,act){return `<div class="seg" role="tablist">${opts.map(([v,l])=>`<button role="tab" aria-selected="${String(v)===String(val)}" class="${String(v)===String(val)?"on":""}" data-a="${act}" data-v="${v}">${l}</button>`).join("")}</div>`}
-function personSeg(withAll){const o=S.people.map((p,i)=>[i,first(p)]);if(withAll)o.push(["all","Les deux"]);return seg(o,S.me,"me")}
+function personSeg(withAll){if(S.people.length<2)return "";const o=S.people.map((p,i)=>[i,first(p)]);if(withAll)o.push(["all","Les deux"]);return seg(o,S.me,"me")}
 function ring(val,target){
  const r=42,c=2*Math.PI*r,pct=Math.max(0,Math.min(1,val/target));
  return `<div class="ring"><svg viewBox="0 0 96 96"><circle cx="48" cy="48" r="${r}" fill="none" stroke="var(--surface2)" stroke-width="9"/><circle cx="48" cy="48" r="${r}" fill="none" stroke="var(--accent)" stroke-width="9" stroke-linecap="round" stroke-dasharray="${(c*pct).toFixed(1)} ${c.toFixed(1)}"/></svg><div class="c"><b>${fr(val)}</b><span>sur ${fr(target)} kcal</span></div></div>`;
@@ -1024,7 +1024,7 @@ function sheetMeal(o){
  }else{
   const items=pd(+sel,i)[k],m=macrosOf(items);
   body+=`<div class="macro"><span><b>${fr(m.kcal)}</b> kcal</span><span class="p"><b>${Math.round(m.p)} g</b> prot.</span><span class="g"><b>${Math.round(m.g)} g</b> gluc.</span><span class="l"><b>${Math.round(m.l)} g</b> lip.</span></div>${ingList(items)}`;
-  if(boxes)body+=`<div class="note">Ce soir, cuisine aussi pour la boîte de demain midi. Les quantités totales sont dans « Les deux »${who.length<2?" ou dans la fiche de demain":""}.</div>`;
+  if(boxes)body+=`<div class="note">Ce soir, cuisine aussi pour la boîte de demain midi. ${who.length>1?"Les quantités totales sont dans « Les deux ».":"La part de la boîte est ci-dessous, et dans la fiche de demain midi."}</div>`;
   if(boxes&&who.length<2){const b=pd(+sel,i+1).lunch;if(b)body+=share([["ce soir",items],["boîte de demain",b]])}
  }
  if(k==="lunch"&&day.left)body+=`<div class="note">Ce sont les restes du dîner d'hier soir. Rien à cuisiner, juste à réchauffer.</div>`;
@@ -1058,7 +1058,7 @@ function viewCourses(){
  stockOf();const w=S.week,open=firstOpenWeek();
  if(isDone(w)){
   const L=S.ledger[wkKey(w)]||{},items=Object.keys(L.bought||{}).filter(k=>L.bought[k]>0);
-  return `${weekNav(w,"week")}<div class="card stack"><div style="display:flex;align-items:center;gap:10px"><span class="ck" style="background:var(--accent);border-color:var(--accent)">${ic("check").replace("<svg",'<svg style="opacity:1"')}</span><b>Courses faites pour cette semaine</b></div><p class="muted small" style="margin:0">Les achats ont été ajoutés au stock. Ce que vous mangez en est retiré jour après jour.</p></div>
+  return `${weekNav(w,"week")}<div class="card stack"><div style="display:flex;align-items:center;gap:10px"><span class="ck" style="background:var(--accent);border-color:var(--accent)">${ic("check").replace("<svg",'<svg style="opacity:1"')}</span><b>Courses faites pour cette semaine</b></div><p class="muted small" style="margin:0">Les achats ont été ajoutés au stock. Ce que ${S.people.length>1?"vous mangez":"tu manges"} en est retiré jour après jour.</p></div>
   ${items.length?`<div class="sec"><h2>Acheté</h2></div><div class="list">${items.map(k=>`<div class="li"><div class="t"><b>${esc(F[k].n)}</b></div><div class="v">${stockQty(k,L.bought[k])}</div></div>`).join("")}</div>`:""}
   ${w===lastDone()?`<div style="margin-top:16px"><button class="btn line full" data-a="undo">${ic("undo")}Annuler la validation</button></div>`:""}`;
  }
@@ -1073,7 +1073,7 @@ function viewCourses(){
  AISLES.forEach(a=>{const ks=(groups[a]||[]).filter(k=>buy[k]).sort((x,y)=>F[x].n.localeCompare(F[y].n));if(!ks.length)return;
   html+=`<div class="sec"><h2>${a}</h2><span class="aside">${ks.length}</span></div><div class="list">${ks.map(k=>`<button class="li${ck[k]?" done":""}" data-a="ck" data-v="${k}" role="checkbox" aria-checked="${!!ck[k]}"><span class="ck">${ic("check")}</span><div class="t"><b>${esc(F[k].n)}</b><small>${have[k]>0.5?`${stockQty(k,have[k])} déjà en stock · `:""}≈ ${euro(price(k,buy[k]))}</small></div><div class="v">${shopQty(k,buy[k])}</div></button>`).join("")}</div>`});
  if(inStock.length)html+=`<div class="sec"><h2>Déjà dans le stock</h2><span class="aside">${inStock.length}</span></div><div class="list">${inStock.map(k=>`<div class="li"><div class="t"><b class="muted">${esc(F[k].n)}</b></div><div class="v">${PACK[k]?qty(k,tot[k]):shopQty(k,tot[k])}</div></div>`).join("")}</div>`;
- html+=`<p class="muted tiny" style="margin-top:16px">Pour vous deux, stock déduit. Épices, sel, ail, citron, moutarde, vinaigre et bouillon non comptés. Prix moyens en marque distributeur.</p>`;
+ html+=`<p class="muted tiny" style="margin-top:16px">${S.people.length>1?"Pour vous deux":"Pour toi"}, stock déduit. Épices, sel, ail, citron, moutarde, vinaigre et bouillon non comptés. Prix moyens en marque distributeur.</p>`;
  return html;
 }
 function dockCourses(){
@@ -1091,7 +1091,7 @@ function sheetBuy(){
 function viewStock(){
  const st=stockOf(),keys=Object.keys(st).filter(k=>st[k]>0.5);
  let html=`<div style="display:flex;gap:10px;margin:4px 0 6px"><button class="btn pri" style="flex:1" data-a="sheet" data-v="addstock">${ic("plus")}Ajouter au stock</button></div>`;
- html+=`<p class="muted small" style="margin:6px 2px 0">Quantités au ${S.stockAt&&S.stockAt>todayIso()?"matin du "+fmtLong(new Date(S.stockAt+"T12:00:00")).toLowerCase():"début de la journée"}. Chaque matin, ce que vous avez mangé la veille selon les menus est retiré.</p>`;
+ html+=`<p class="muted small" style="margin:6px 2px 0">Quantités au ${S.stockAt&&S.stockAt>todayIso()?"matin du "+fmtLong(new Date(S.stockAt+"T12:00:00")).toLowerCase():"début de la journée"}. Chaque matin, ce que ${S.people.length>1?"vous avez":"tu as"} mangé la veille selon les menus est retiré.</p>`;
  if(!keys.length)html+=`<div class="empty"><b>Le stock est vide</b>Après tes premières courses validées, ce qui reste à la maison apparaîtra ici. Tu peux aussi ajouter ce que tu as déjà dans tes placards.</div>`;
  const groups={};keys.forEach(k=>{(groups[F[k].r]=groups[F[k].r]||[]).push(k)});
  AISLES.forEach(a=>{const ks=(groups[a]||[]).sort((x,y)=>F[x].n.localeCompare(F[y].n));if(!ks.length)return;
@@ -1190,7 +1190,18 @@ function sheetSync(){
  if(S.household)return {kicker:"Partage",title:"Foyer partagé",body:`<p class="muted small" style="margin:0">Code à saisir sur l'autre téléphone :</p><div class="code">${fmtCode(S.household)}</div><div class="muted small" id="syncstate" style="text-align:center">${syncLabel()}</div>${err}<button class="btn pri full" data-a="copycode">${ic("copy")}Copier le code</button><button class="btn line danger full" data-a="leave">Quitter ce foyer</button><p class="muted tiny" style="margin:0">Garde ce code pour vous deux : toute personne qui l'a peut voir et modifier vos menus.</p>`};
  return {kicker:"Partage",title:"Foyer partagé",body:`<p class="muted small" style="margin:0">Partage les menus, le stock et la liste de courses avec l'autre téléphone, en direct. Crée le foyer sur un téléphone, puis entre le code sur l'autre.</p><button class="btn pri full" data-a="create">Créer un foyer</button><div class="sec" style="margin-top:8px"><h2>Ou rejoindre</h2></div><label class="field">Code du foyer<input id="joincode" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX XXXX XXXX XXXX XXXX XXXX"></label><button class="btn line full" data-a="join">Rejoindre</button>${SYNC.state==="wait"?`<p class="muted small">Connexion…</p>`:""}${err}`};
 }
-function sheetWho(){return {kicker:"Ce téléphone",title:"Qui utilise ce téléphone ?",body:`<p class="muted small" style="margin:0">L'appli s'ouvrira toujours sur ton profil. Tu pourras quand même voir l'autre ou « Les deux » à tout moment.</p><div class="list">${S.people.map((p,pi)=>`<button class="li" data-a="owner" data-v="${pi}"><div class="t"><b>${esc(p.name)}</b></div>${S.owner===pi?`<span class="chip acc">C'est moi</span>`:ic("right").replace("<svg",'<svg class="chev"')}</button>`).join("")}</div>`}}
+function sheetWho(){return {kicker:"Ce téléphone",title:"Qui utilise ce téléphone ?",body:`<p class="muted small" style="margin:0">L'appli s'ouvrira toujours sur ton profil.${S.people.length>1?" Tu pourras quand même voir l'autre ou « Les deux » à tout moment.":""}</p><div class="list">${S.people.map((p,pi)=>`<button class="li" data-a="owner" data-v="${pi}"><div class="t"><b>${esc(p.name)}</b></div>${S.owner===pi?`<span class="chip acc">C'est moi</span>`:ic("right").replace("<svg",'<svg class="chev"')}</button>`).join("")}</div>
+ <div class="sec"><h2>Quelqu'un d'autre</h2></div><p class="muted small" style="margin:0">Pour une personne qui fait ses menus de son côté : un profil à elle seule sur ce téléphone, avec ses menus, son stock et sa liste de courses, sans rien de partagé.</p>
+ <button class="btn line full" data-a="sheet" data-v="newme">Créer mon propre profil</button>`}}
+function sheetNewMe(){return {kicker:"Nouveau profil",title:"Un profil rien qu'à toi",body:`<p style="margin:0">Ce téléphone aura ses propres menus, son stock et sa liste de courses, pour une seule personne.${S.household?" Il quittera le foyer partagé.":""}</p><p class="muted small" style="margin:0">Ensuite, la fiche de ton profil s'ouvre : remplis ton prénom, ton âge, ta taille, ton poids, ton activité et ton objectif.</p><button class="btn pri full" data-a="newme">Créer mon profil</button><button class="btn line full" data-a="sheet" data-v="who">Retour</button>`}}
+/* un téléphone pour une seule personne, indépendant du foyer : menus de la semaine en cours, rien en stock */
+function newSolo(){
+ if(S.household)leaveFoyer();
+ const mon=(()=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return iso(d)})();
+ S=Object.assign(JSON.parse(JSON.stringify(DEFAULT)),{tab:"jour",week:0,seed:Math.floor(Math.random()*1e9),start:mon,excl:[],banned:[],ov:{},off:{},extra:[],stock:{},done:{},ledger:{},checked:{},stockAt:todayIso(),leftovers:true,owner:0,me:0,
+  people:[{name:"Moi",sex:"F",age:30,h:165,w:65,act:0,goal:"maintien",kadj:0,snack:false,lunch:"home",sweet:false,bkfFixed:"",train:[false,false,false,false,false,false,false]}]});
+ lastPushed="";DCACHE.clear();buildPlan();S.day=Math.max(0,todayIdx());saveLocal();openSheet({t:"prof",pi:0});
+}
 function sheetExcl(){return {kicker:"Menus",title:"Aliments à éviter",body:`<div class="list">${EXCL.map(([k,l])=>`<button class="li" data-a="ex" data-v="${k}"><div class="t"><b>${l}</b></div>${sw(S.excl.includes(k))}</button>`).join("")}</div><p class="muted small" style="margin:0">Les plats qui en contiennent ne sont plus proposés.</p>`}}
 function sheetBanned(){const b=S.banned||[];return {kicker:"Menus",title:"Plats retirés",body:b.length?`<div class="list">${b.map(n=>`<div class="li"><div class="t"><b>${esc(n)}</b></div><button class="btn line" style="min-height:36px;padding:0 12px;font-size:14px" data-a="unban" data-v="${esc(n)}">Remettre</button></div>`).join("")}</div>`:`<div class="empty"><b>Aucun plat retiré</b>Appuie sur « Je n'aime pas » dans la fiche d'un plat pour le retirer des menus.</div>`}}
 function sheetRegen(){return {kicker:"Menus",title:"Nouveaux menus ?",body:`<p style="margin:0">Tous les plats du mois vont être tirés à nouveau. Les plats que tu as changés à la main et les cases cochées dans la liste de courses seront perdus.</p><button class="btn pri full" data-a="regen">Générer de nouveaux menus</button><button class="btn line full" data-a="close">Annuler</button>`}}
@@ -1242,6 +1253,7 @@ function renderSheet(){
  else if(o.t==="clearstock")c=sheetClear();
  else if(o.t==="wlog")c=sheetWlog();
  else if(o.t==="who")c=sheetWho();
+ else if(o.t==="newme")c=sheetNewMe();
  if(!c){S.sheet=null;return renderSheet()}
  const keep=el.querySelector(".bdy"),top=keep&&el.classList.contains("open")&&el.dataset.key===JSON.stringify(o)?keep.scrollTop:0;
  const wasOpen=el.classList.contains("open"),same=wasOpen&&el.dataset.key===JSON.stringify(o);
@@ -1312,6 +1324,7 @@ document.addEventListener("click",e=>{
   case "create":createFoyer();break;
   case "join":joinFoyer($("#joincode").value);break;
   case "leave":leaveFoyer();break;
+  case "newme":newSolo();break;
   case "owner":S.owner=+v;S.me=+v;S.sheet=null;saveLocal();render();break;
   case "copycode":copyText(fmtCode(S.household),b,"Code copié");break;
  }
@@ -1334,7 +1347,7 @@ document.addEventListener("input",e=>{
 });
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&S.sheet)closeSheet();if(e.key==="Enter"&&e.target.id==="wkg"){const b=document.querySelector('[data-a="addw"]');if(b)b.click()}});
 
-const APPV="2026-11-29a";
+const APPV="2026-12-02a";
 /* ---------- Démarrage ---------- */
 if(S.tab==="menus")S.tab="jour";else if(S.tab==="profils")S.tab="moi";
 function renamePrincess(){let ch=false;const p=S.people[1];if(p&&(p.name==="Ma conjointe"||p.name==="Personne 2")){p.name="Princesse";ch=true}
