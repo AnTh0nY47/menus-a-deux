@@ -48,7 +48,7 @@ Chacun peut noter son poids. L'appli trace la moyenne sur 7 jours, la tendance p
 
 Les menus, les profils, le stock et la liste de courses sont partagés entre les deux téléphones grâce à Firestore. Dans Réglages, on crée un foyer sur un téléphone puis on saisit le code affiché sur l'autre. Tout se synchronise ensuite en direct, et l'appli continue de marcher sans réseau. Chaque téléphone s'ouvre sur le profil de son propriétaire.
 
-Un téléphone peut aussi servir à une seule personne qui fait ses menus de son côté. Au premier lancement, dans Qui utilise ce téléphone, le bouton Créer mon propre profil prépare des menus, un stock et une liste de courses pour elle seule, sans foyer partagé, puis ouvre sa fiche de profil à remplir.
+Un téléphone peut aussi servir à une seule personne qui fait ses menus de son côté. Au premier lancement, dans Qui utilise ce téléphone, le bouton Créer mon propre profil prépare des menus, un stock et une liste de courses pour elle seule, sans foyer partagé, puis ouvre sa fiche de profil à remplir. On peut aussi lui envoyer un lien de profil, qui se termine par #solo= suivi de ses informations codées. Ouvert directement ou collé dans J'ai un lien de profil, il crée le profil tout prêt. Ces informations restent dans le lien et sur le téléphone, elles ne passent par aucun serveur.
 
 Les règles de sécurité Firestore sont dans le fichier firestore.rules. Elles imposent une connexion anonyme, interdisent de lister les foyers et limitent les champs acceptés. Seul quelqu'un qui connaît le code du foyer peut lire ou modifier ses données. Pour ne pas avoir à modifier ces règles, la date du stock, les repas libres et Le reste à la maison voyagent rangés dans le journal des courses.
 
