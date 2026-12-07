@@ -1018,7 +1018,7 @@ function sheetMeal(o){
   const items=sumItems(who.map(pi=>pd(pi,i)[k]));
   body+=`<div><div class="sec" style="margin-top:4px"><h2>Pour vous deux</h2></div>${ingList(items,!boxes)}${boxes?"":packRest(items)}</div>`;
   const parts=who.map(pi=>[first(S.people[pi]),pd(pi,i)[k]]);
-  if(boxes){const nd=who.map(pi=>pd(pi,i+1).lunch).filter(Boolean);if(nd.length){body+=`<div><div class="sec"><h2>À cuisiner ce soir</h2><span class="aside">${nd.length} ${nd.length>1?"boîtes":"boîte"} comprises</span></div>${(()=>{const all=sumItems(who.map(pi=>pd(pi,i)[k]).concat(nd));return ingList(all,true)+packRest(all)})()}</div>`;
+  if(boxes){const nd=who.map(pi=>pd(pi,i+1).lunch).filter(Boolean);if(nd.length){body+=`<div><div class="sec"><h2>À cuisiner ce soir</h2><span class="aside">${nd.length>1?nd.length+" boîtes comprises":"boîte comprise"}</span></div>${(()=>{const all=sumItems(who.map(pi=>pd(pi,i)[k]).concat(nd));return ingList(all,true)+packRest(all)})()}</div>`;
    who.forEach(pi=>{const b=pd(pi,i+1).lunch,n=first(S.people[pi]);if(b)parts.push([(/^[aeiouyàâéèêëîïôûü]/i.test(n)?"boîte d'":"boîte de ")+n,b])})}}
   body+=share(parts);
  }else{
@@ -1360,7 +1360,7 @@ document.addEventListener("input",e=>{
 });
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&S.sheet)closeSheet();if(e.key==="Enter"&&e.target.id==="wkg"){const b=document.querySelector('[data-a="addw"]');if(b)b.click()}});
 
-const APPV="2026-12-03a";
+const APPV="2026-12-07a";
 /* ---------- Démarrage ---------- */
 if(S.tab==="menus")S.tab="jour";else if(S.tab==="profils")S.tab="moi";
 function renamePrincess(){let ch=false;const p=S.people[1];if(p&&(p.name==="Ma conjointe"||p.name==="Personne 2")){p.name="Princesse";ch=true}
